@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Study AI V2</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+:root{
+--bg:#f4f7fb;
+--card:#ffffff;
+--text:#111;
+--primary:#2563eb;
+--user:#dbeafe;
+--bot:#eeeeee;
+}
+
+.dark{
+--bg:#111827;
+--card:#1f2937;
+--text:#ffffff;
+--primary:#3b82f6;
+--user:#1e40af;
+--bot:#374151;
+}
+
+body{
+background:var(--bg);
+color:var(--text);
+height:100vh;
+display:flex;
+flex-direction:column;
+}
+
+header{
+background:var(--primary);
+color:white;
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.logo{
+font-size:24px;
+font-weight:bold;
+}
+
+.theme-btn{
+border:none;
+padding:8px 12px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.chat{
+flex:1;
+overflow-y:auto;
+padding:20px;
+}
+
+.message{
+padding:12px;
+margin:10px 0;
+border-radius:12px;
+max-width:80%;
+line-height:1.5;
+}
+
+.user{
+background:var(--user);
+margin-left:auto;
+}
+
+.bot{
+background:var(--bot);
+}
+
+.subjects{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+margin-bottom:20px;
+}
+
+.subject{
+background:var(--primary);
+color:white;
+padding:10px;
+border-radius:10px;
+text-align:center;
+font-weight:bold;
+}
+
+.input-area{
+display:flex;
+padding:15px;
+background:var(--card);
+}
+
+input{
+flex:1;
+padding:12px;
+border-radius:10px;
+border:1px solid #ccc;
+}
+
+.send{
+margin-left:10px;
+padding:12px 18px;
+background:var(--primary);
+color:white;
+border:none;
+border-radius:10px;
+cursor:pointer;
+}
+
+@media(max-width:600px){
+
+.subjects{
+grid-template-columns:repeat(2,1fr);
+}
+
+.message{
+max-width:95%;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<div class="logo">
+📚 Smart Study AI V2
+</div>
+
+<button class="theme-btn" onclick="toggleTheme()">
+🌙/☀️
+</button>
+
+</header>
+
+<div class="chat" id="chat">
+
+<div class="subjects">
+
+<div class="subject">Maths</div>
+<div class="subject">Science</div>
+<div class="subject">English</div>
+<div class="subject">Hindi</div>
+<div class="subject">SST</div>
+<div class="subject">GK</div>
+
+</div>
+
+<div class="message bot">
+👋 Welcome to Smart Study AI Version 2.
+Ask me questions from Nursery to Class 10.
+</div>
+
+</div>
+
+<div class="input-area">
+
+<input
+type="text"
+id="userInput"
+placeholder="Ask your question...">
+
+<button class="send"
+onclick="sendMessage()">
+Send
+</button>
+
+</div>
+<script>
+
+// Theme Save & Load
+
+function toggleTheme(){
+
+document.body.classList.toggle("dark");
+
+if(document.body.classList.contains("dark")){
+localStorage.setItem("theme","dark");
+}
+else{
+localStorage.setItem("theme","light");
+}
+
+}
+
+window.onload=function(){
+
+if(localStorage.getItem("theme")==="dark"){
+document.body.classList.add("dark");
+}
+
+};
+
+// Add Message
+
+function addMessage(text,type){
+
+const chat=document.getElementById("chat");
+
+const msg=document.createElement("div");
+
+msg.classList.add("message");
+msg.classList.add(type);
+
+msg.innerHTML=text;
+
+chat.appendChild(msg);
+
+chat.scrollTop=chat.scrollHeight;
+
+}
+
+// Send Message
+
+function sendMessage(){
+
+let input=document.getElementById("userInput");
+
+let question=input.value.trim();
+
+if(question==="") return;
+
+addMessage(question,"user");
+
+input.value="";
+
+setTimeout(()=>{
+
+let answer=getAnswer(question);
+
+addMessage(answer,"bot");
+
+},500);
+
+}
+
+// Enter Key Support
+
+document.addEventListener("keydown",function(e){
+
+if(e.key==="Enter"){
+sendMessage();
+}
+
+});
+
+// Quiz Generator
+
+function randomQuiz(){
+
+const quizs=[
+
+"Maths: What is 12 × 8 ?",
+"Science: What gas do plants take in?",
+"English: What is a noun?",
+"GK: What is the capital of India?",
+"SST: Who was Mahatma Gandhi?",
+"Hindi: संज्ञा किसे कहते हैं?"
+
+];
+
+return quizs[Math.floor(Math.random()*quizs.length)];
+
+}
+
+// Main AI Function
+
+function getAnswer(q){
+
+q=q.toLowerCase();
+
+// Greetings
+
+if(q.includes("hello") || q.includes("hi")){
+return "👋 Hello! Welcome to Smart Study AI.";
+}
+
+if(q.includes("quiz")){
+return "📝 Quiz Question:<br><br>"+randomQuiz();
+}
+
+if(q.includes("capital of india")){
+return "🇮🇳 Capital of India is New Delhi.";
+}
+
+if(q.includes("mahatma gandhi")){
+return "Mahatma Gandhi is known as the Father of the Nation.";
+}
+
+if(q.includes("photosynthesis")){
+return "🌱 Photosynthesis is the process by which plants make food using sunlight.";
+}
+
+if(q.includes("noun")){
+return "📘 A noun is the name of a person, place, animal or thing.";
+}
+
+if(q.includes("verb")){
+return "📘 A verb is an action word.";
+}
+
+if(q.includes("water cycle")){
+return "💧 Water Cycle: Evaporation → Condensation → Precipitation → Collection.";
+}
+
+if(q.includes("planet")){
+return "🪐 There are 8 planets in the Solar System.";
+}
+// Maths Solver
+
+try{
+
+if(
+q.includes("+") ||
+q.includes("-") ||
+q.includes("*") ||
+q.includes("/") ||
+q.includes("(") ||
+q.includes(")")
+){
+
+let ans = eval(q);
+
+if(ans !== undefined){
+return "🧮 Answer: " + ans;
+}
+
+}
+
+}catch(e){}
+
+// Tables
+
+if(q.includes("table of 2")){
+return "2, 4, 6, 8, 10, 12, 14, 16, 18, 20";
+}
+
+if(q.includes("table of 5")){
+return "5, 10, 15, 20, 25, 30, 35, 40, 45, 50";
+}
+
+if(q.includes("table of 10")){
+return "10, 20, 30, 40, 50, 60, 70, 80, 90, 100";
+}
+
+// Science
+
+if(q.includes("human body")){
+return "🧍 The human body is made up of different organ systems working together.";
+}
+
+if(q.includes("plant cell")){
+return "🌿 Plant cells have a cell wall, chloroplasts and a large vacuole.";
+}
+
+if(q.includes("animal cell")){
+return "🔬 Animal cells do not have a cell wall or chloroplasts.";
+}
+
+if(q.includes("solar system")){
+return "☀️ The Solar System consists of the Sun and 8 planets.";
+}
+
+// GK
+
+if(q.includes("national animal")){
+return "🐅 The national animal of India is the Tiger.";
+}
+
+if(q.includes("national bird")){
+return "🦚 The national bird of India is the Peacock.";
+}
+
+if(q.includes("national flower")){
+return "🌸 The national flower of India is the Lotus.";
+}
+
+if(q.includes("independence day")){
+return "🇮🇳 India celebrates Independence Day on 15 August.";
+}
+
+if(q.includes("republic day")){
+return "🇮🇳 India celebrates Republic Day on 26 January.";
+}
+
+// English
+
+if(q.includes("alphabet")){
+return "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+}
+
+if(q.includes("vowels")){
+return "A, E, I, O, U";
+}
+
+// Smart Reply
+
+return "🤖 I don't know the exact answer yet. Try asking a school-related question such as Maths, Science, English, Hindi, SST or GK.";
+
+}
+
+// End Script
+
+</script>
+
+</body>
+</html>
